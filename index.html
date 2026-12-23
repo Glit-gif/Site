@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ombrine, restaurant gastronomique (site de démonstration)</title>
+<meta name="description" content="Six assiettes de mer et de braise à faire tourner à 360°, réservation en ligne et avis. Site de démonstration d'un restaurant fictif.">
+<meta name="theme-color" content="#BFD6E0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%236B1230'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23BFD6E0' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="evite" href="#carte">Aller à la carte</a>
+
+<header id="nav">
+  <a class="logo" href="#scene">Ombrine</a>
+  <nav aria-label="Navigation principale">
+    <a href="#carte">La carte</a>
+    <a href="#avis">Avis</a>
+    <a class="pilule" href="#reserver">Réserver</a>
+  </nav>
+</header>
+
+<main>
+  <section id="scene" data-zone aria-label="Les six plats en 3D">
+    <div class="stage accueil">
+      <div class="mots">
+        <h1 class="mot"><span>OMBRINE</span></h1>
+      </div>
+      <canvas id="vue3d" tabindex="0" role="img" aria-label="Modèle 3D du plat"></canvas>
+      <div class="fiches">
+        <div class="fiche fiche-accueil">
+          <p class="accroche">La mer, la braise et six assiettes à regarder sous tous les angles.</p>
+          <a class="pilule" href="#reserver">Réserver une table</a>
+        </div>
+      </div>
+      <p class="sans">La 3D n'est pas disponible sur ce navigateur. Les plats restent décrits ici et dans la carte.</p>
+      <div class="commandes">
+        <p class="astuce">Faites glisser l'assiette pour la tourner</p>
+        <div class="groupe-boutons">
+          <button id="tourneG" type="button" aria-label="Tourner l'assiette vers la gauche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+          <button id="tourneD" type="button" aria-label="Tourner l'assiette vers la droite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 20 14"/></svg></button>
+          <span id="compteur" aria-live="polite"></span>
+          <button id="prec" type="button" aria-label="Plat précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          <button id="suiv" type="button" aria-label="Plat suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="carte" class="bloc" data-zone>
+    <div class="tete">
+      <h2>La carte</h2>
+      <p>Les six assiettes en menu complet : 135 €. Accord mets et vins : 65 €.</p>
+    </div>
+    <div id="filtres" role="group" aria-label="Filtrer la carte">
+      <button type="button" data-f="tous" aria-pressed="true">Tout</button>
+      <button type="button" data-f="vegetarien" aria-pressed="false">Végétarien</button>
+      <button type="button" data-f="gluten" aria-pressed="false">Sans gluten</button>
+      <button type="button" data-f="lait" aria-pressed="false">Sans lait</button>
+      <button type="button" data-f="coque" aria-pressed="false">Sans fruits à coque</button>
+      <span id="filtre-etat" class="masque" aria-live="polite"></span>
+    </div>
+    <div id="liste-carte"></div>
+  </section>
+
+  <section id="reserver" class="bloc" data-zone>
+    <div class="tete">
+      <h2>Réserver</h2>
+      <p>Du mardi au samedi, midi et soir. Ici, rien n'est envoyé : votre réservation fictive reste dans ce navigateur.</p>
+    </div>
+    <div class="billet">
+      <div id="choix">
+        <div class="col">
+          <div class="rangee">
+            <h3>Couverts</h3>
+            <div class="pas"><button id="moins" type="button" aria-label="Un couvert de moins">−</button><output id="couverts" aria-live="polite"></output><button id="plus" type="button" aria-label="Un couvert de plus">+</button></div>
+          </div>
+          <div class="rangee">
+            <h3 id="mois" aria-live="polite"></h3>
+            <div class="pas"><button id="mois-prec" type="button" aria-label="Mois précédent">‹</button><button id="mois-suiv" type="button" aria-label="Mois suivant">›</button></div>
+          </div>
+          <div class="semaine" aria-hidden="true"><span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span></div>
+          <div id="jours"></div>
+        </div>
+        <div class="col">
+          <h3 id="titre-creneaux" aria-live="polite"></h3>
+          <div id="creneaux"></div>
+          <div id="coordonnees" hidden>
+            <p id="recap" aria-live="polite"></p>
+            <form id="resa" novalidate>
+              <label>Nom<input name="nom" autocomplete="name" aria-describedby="err-resa-nom"></label><p class="erreur" id="err-resa-nom"></p>
+              <label>E-mail<input name="email" type="email" autocomplete="email" aria-describedby="err-resa-email"></label><p class="erreur" id="err-resa-email"></p>
+              <label>Allergies ou demande (facultatif)<input name="demande" autocomplete="off"></label>
+              <button class="pilule" type="submit">Confirmer la réservation</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div id="confirmation" hidden>
+        <h3 tabindex="-1">C'est réservé</h3>
+        <p id="conf-texte"></p>
+        <p class="petit">Démonstration : aucun restaurant n'a reçu cette demande.</p>
+        <div class="actions"><button id="agenda" class="pilule" type="button">Ajouter à mon agenda</button><button id="autre" class="lien" type="button">Faire une autre réservation</button></div>
+      </div>
+      <div id="mes-resas" hidden><h3>Vos réservations</h3><ul></ul></div>
+    </div>
+  </section>
+
+  <section id="avis" class="bloc" data-zone>
+    <div class="tete">
+      <h2>Les avis</h2>
+      <p class="note"><b id="moyenne"></b> <span id="nb-avis"></span></p>
+    </div>
+    <div class="avis-grille">
+      <form id="avis-form" novalidate>
+        <h3>Donnez votre avis</h3>
+        <fieldset aria-describedby="err-avis-form-note"><legend>Votre note</legend>
+          <div class="note-choix">
+            <input type="radio" name="note" value="5" id="n5"><label for="n5" aria-label="5 étoiles">★</label>
+            <input type="radio" name="note" value="4" id="n4"><label for="n4" aria-label="4 étoiles">★</label>
+            <input type="radio" name="note" value="3" id="n3"><label for="n3" aria-label="3 étoiles">★</label>
+            <input type="radio" name="note" value="2" id="n2"><label for="n2" aria-label="2 étoiles">★</label>
+            <input type="radio" name="note" value="1" id="n1"><label for="n1" aria-label="1 étoile">★</label>
+          </div>
+        </fieldset><p class="erreur" id="err-avis-form-note"></p>
+        <label>Plat goûté<select name="plat"></select></label>
+        <label>Prénom<input name="nom" autocomplete="given-name" maxlength="40" aria-describedby="err-avis-form-nom"></label><p class="erreur" id="err-avis-form-nom"></p>
+        <label>Votre avis<textarea name="texte" rows="4" maxlength="400" aria-describedby="err-avis-form-texte"></textarea></label><p class="erreur" id="err-avis-form-texte"></p>
+        <button class="pilule" type="submit">Publier mon avis</button>
+        <p id="avis-ok" aria-live="polite"></p>
+      </form>
+      <ul id="liste-avis"></ul>
+    </div>
+  </section>
+
+  <section id="projet" class="bloc" data-zone>
+    <h2>Ce restaurant n'existe pas. Le vôtre, si.</h2>
+    <div class="projet-bas">
+      <p>Ombrine est un site de démonstration. La carte en 3D, la réservation et les avis peuvent être adaptés à votre établissement ou à votre activité.</p>
+      <div><button id="contact" class="pilule" type="button">Demander un site comme celui-ci</button><p id="contact-etat" aria-live="polite"></p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Ombrine, restaurant fictif</p>
+  <p>Déjeuner 12 h à 13 h 30, dîner 19 h à 21 h, du mardi au samedi</p>
+  <p>Avis, prix et disponibilités inventés</p>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="vendor/three.global.js"></script>
+<script src="js/plats3d.js"></script>
+<script src="js/site.js"></script>
+<script src="js/scene.js"></script>
+</body>
+</html>
